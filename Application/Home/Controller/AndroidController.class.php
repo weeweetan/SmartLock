@@ -17,12 +17,12 @@ class AndroidController extends Controller{
      */
     public function report()
     {
+        static $key = 0;
         $deviceNo = I('param.device');    //获取设备序列号
         $address = M('position','lock_','DB_CONFIG1'); //实例化position表
         $where['device_serialNumber'] = $deviceNo;  //初始化查询条件
         $info = $address->where($where)->order('id desc')->limit(0,1)->field('id,lng,lat,reason')->select();
         if ($info){
-            static $key = 0;
             $id = $info[0]['id'];
             $lng = $info[0]['lng'];
             $lat = $info[0]['lat'];
@@ -33,7 +33,6 @@ class AndroidController extends Controller{
             $data[$key]['reason'] = $reason;
             echo json_encode($data);
         }else {
-            static $key = 0;
             $data[$key]['key'] = -1;
             echo json_encode($data);
         }
@@ -46,6 +45,7 @@ class AndroidController extends Controller{
     
     public function login()
     {
+        static $k = 0;
         $phone = I('param.phone');
         $password = I('param.password');
         $brand = 'colocker';
@@ -56,7 +56,6 @@ class AndroidController extends Controller{
             $where['password'] = md5($password);
             $info = $user->where($where)->select();
             if ($info){
-                static $k = 0;
                 $data[$k]['id'] = $info[0]['id'];
                 $data[$k]['nickname'] = $info[0]['nickname'];
                 $data[$k]['name'] = $info[0]['name'];
@@ -70,12 +69,10 @@ class AndroidController extends Controller{
                 
                 echo json_encode($data);
             }else{
-                static $k = 0;
                 $data[$k]['key'] = 0;   //表示密码错误
                 echo json_encode($data);
             }
         }else {
-            static $k = 0;
             $data[$k]['key'] = -1;   //表示参数缺少
             echo json_encode($data);
         }
@@ -86,21 +83,19 @@ class AndroidController extends Controller{
      */
     public function checkUser()
     {
+        static $k = 0;
         $phone = I('param.phone');
         $user = M('user','lock_','DB_CONFIG1');
         $where['telNumber'] = $phone;
     
         $info = $user->where($where)->find();
         if ($info){
-            static $k = 0;
             $data[$k]['key'] = 1;
             echo json_encode($data);      //表示电话号码被注册
         }elseif ($info==NULL){
-            static $k = 0;
             $data[$k]['key'] = 2;
             echo json_encode($data);       //表示电话号码未被注册
         }else{
-            static $k = 0;
             $data[$k]['key'] = 0;
             echo json_encode($data);       //表示查询错误
         }
@@ -141,15 +136,14 @@ class AndroidController extends Controller{
     
     public function checkCode()
     {
+        static $k = 0;
         $phone = I('post.phone');
         $code = I('post.code');
         $code1 = session("$phone");
         if ($code == $code1){
-            static $k = 0;
             $data[$k]['key'] = 1;   //表示验证码正确
             echo json_encode($data);
         }else {
-            static $k = 0;
             $data[$k]['key'] = 0;   //表示验证错误
             echo json_encode($data);
         }
@@ -160,6 +154,7 @@ class AndroidController extends Controller{
      */
     public function registe()
     {
+        static $k = 0;
         $phone = I('param.phone');
         $nick = I('param.nickname');
         $password = I('param.password');
@@ -173,16 +168,13 @@ class AndroidController extends Controller{
             $data['nickName'] = $nick;
             $data['password'] = md5($password);
             if ($user->add($data)){
-                static $k = 0;
                 $info[$k]['key'] = 1;  //表示成功
                 echo json_encode($info);
             }else {
-                static $k = 0;
                 $info[$k]['key'] = 0;//表示注册失败
                 echo json_encode($info);
             }
         }else{
-            static $k = 0;
             $data[$k]['key'] = -1; //表示验证码错误
             echo json_encode($data);
         }
@@ -205,6 +197,7 @@ class AndroidController extends Controller{
      */
     public function simulateLogin()
     {
+        static $k = 0;
         $id = I('param.id');
         $college = I('param.college');
         $xh = I('param.xh');
@@ -222,18 +215,15 @@ class AndroidController extends Controller{
                 $data['name'] = $name;
                 $row = $user->where($where)->save($data);
                 if ($row===1){
-                    static $k = 0;
                     $info[$k]['key'] = 1;
                     echo json_encode($info);   //表示校验成功
                 }
                 break;
             case '-1':
-                static $k = 0;
                 $info[$k]['key'] = -1;
                 echo json_encode($info);  //表示验证码错误
                 break;
             default:
-                static $k = 0;
                 $info[$k]['key'] = 0;
                 echo json_encode($info);      //表示出现未知错误
                 break;
@@ -262,6 +252,7 @@ class AndroidController extends Controller{
      */
     public function addBike()
     {
+        static $k = 0;
         $id = I('param.id');
         $bikeinfo = I('param.bike');
         $start = I('param.start');
@@ -286,21 +277,17 @@ class AndroidController extends Controller{
                 
                 $bike = M('bike','lock_','DB_CONFIG1');
                 if ($bike->add($data)){
-                    static $k = 0;
                     $data1[$k]['key'] = 1;
                     json_encode($data1);   //表示添加成功
                 }else {
-                    static $k = 0;
                     $data1[$k]['key'] = 0;
                     json_encode($data1);    //表示添加失败
                 }
             }else {
-                static $k = 0;
                 $data[$k]['key'] = -2;
                 json_encode($data);   //表示参数缺失
             }
         }else {
-            static $k = 0;
             $data[$k]['key'] = -1;
             echo json_encode($data);     //表示图片上传错误
         }
@@ -311,6 +298,7 @@ class AndroidController extends Controller{
      */
     public function getBike()
     {
+        static $k = 0;
         $id = I('param.id');
         $where['owner_id'] = $id;
         
@@ -318,17 +306,14 @@ class AndroidController extends Controller{
         $info = $bike->where($where)->select();
         switch ($info){
             case NULL:
-                static $k = 0;
                 $data[$k]['key'] = 0;
                 echo json_encode($data);    //表示没有自行车数据
                 break;
             case FALSE:
-                static $k = 0;
                 $data[$k]['key'] = -1;
                 echo json_encode($data);    //表示出现查询错误
                 break;
             default:
-                static $k = 0;
                 
                 $data[$k]['id'] = $info[0]['id'];
                 $data[$k]['bikeinfo'] = $info[0]['bikeinfo'];
@@ -392,6 +377,7 @@ class AndroidController extends Controller{
      */
     public function sureLend()
     {
+        static $k = 0;
         $owner_id = I('param.owner_id');
         $uer_id = I('param.user_id');
         $flag = I('param.flag');
@@ -445,13 +431,11 @@ class AndroidController extends Controller{
                 $last_id = $rent->add($data);
                 if (!is_null($last_id))
                 {
-                    static $k = 0;
                     $data1[$k]['last_id'] = $last_id;
                     S($last_id,$data);
 
                     echo json_encode($data1);
                 }else{
-                    static $k = 0;
                     $data1[$k]['key'] = -1;
 
                     echo json_encode($data1);
@@ -466,6 +450,7 @@ class AndroidController extends Controller{
      */
     public function checkRand()
     {
+        static $key = 0;
         $code = I('param.pass');
         $user_id = I('param.uer_id');
         $user_rand = $user_id.'rand';
@@ -473,13 +458,11 @@ class AndroidController extends Controller{
 
         if (is_null($pass))
         {
-            static $key = 0;
             $data[$key]['key'] = -1;
             echo json_encode($data);     //表示密码失效
         }
         if ($code==$pass)
         {
-            static $key = 0;
             $data[$key]['key'] = 1;
             echo json_encode($data);     //表示匹配成功
         }
@@ -490,6 +473,7 @@ class AndroidController extends Controller{
      */
     public function returnBike()
     {
+        static $k = 0;
         $rent_id = I('param.rent_id');
         $rent = M('rent','lock_','DB_CONFIG1');
         $where['id'] = $rent_id;
@@ -531,7 +515,6 @@ class AndroidController extends Controller{
 
         if ($rent->where($where)->save($data)===false)
         {
-            static $k = 0;
             $data1[$k]['key'] = -1;    //表示还车失败
 
             echo json_encode($data1);
@@ -540,7 +523,6 @@ class AndroidController extends Controller{
         {
             $user_length = $user_id.'length';
             S($user_length,null);
-            static $k = 0;
             $data1[$k]['key'] = 1;
 
             echo json_encode($data1);    //表示成功
@@ -604,6 +586,7 @@ where a.id=b.id and a.device_serialNumber=b.device_serialNumber and a.reason=1")
      */
     public function checkPassword()
     {
+        static $k = 0;
         $user_id = I('param.user_id');
         $password = I('param.password');
 
@@ -616,7 +599,6 @@ where a.id=b.id and a.device_serialNumber=b.device_serialNumber and a.reason=1")
         {
             if ($device->where($where)->setInc('unlockCount'))
             {
-                static $k = 0;
                 $data[$k]['key'] = 1;
 
                 echo json_encode($data);
@@ -625,7 +607,6 @@ where a.id=b.id and a.device_serialNumber=b.device_serialNumber and a.reason=1")
         }
         else
         {
-            static $k = 0;
 
             $data[$k]['key'] = -1;
 
@@ -638,6 +619,7 @@ where a.id=b.id and a.device_serialNumber=b.device_serialNumber and a.reason=1")
      */
     public function updateBike()
     {
+        static $k = 0;
         $user_id = I('param.user_id');
         $content = I('param.bikeinfo');
         $startTime = I('param.startTime');
@@ -667,14 +649,12 @@ where a.id=b.id and a.device_serialNumber=b.device_serialNumber and a.reason=1")
 
         if ($bike->where($where)->save($data))
         {
-            static $k = 0;
             $data1[$k]['key'] = 1;
 
             echo json_encode($data1);
         }
         else
         {
-            static $k = 0;
             $data1[$k]['key'] = -1;
 
             echo json_encode($data1);
