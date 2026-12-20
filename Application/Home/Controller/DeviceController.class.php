@@ -10,6 +10,7 @@ class DeviceController extends Controller{
      * 输出：json格式的状态信息
      */
     public function reportPosition(){
+        static $key = 0;
         $deviceNo = I('get.device');      //设备序列号
         $lng = I('get.lng');            //经度
         $lat = I('get.lat');            //纬度
@@ -24,16 +25,13 @@ class DeviceController extends Controller{
         echo $address;
         if ($lng!=null&&$lat!=null&&$deviceNo!=null){
             if (!$device->add($info)){
-                static $key = 0;
                 $data[$key]['key'] = -1;
                 echo json_encode($data);
             }else{
-                static $key = 0;
                 $data[$key]['key'] = 1;
                 echo json_encode($data);  
             }
         }else if ($deviceNo==null||$lat==null||$lng==null){
-            static $key = 0;
             $data[$key]['key'] = -1;
             echo json_encode($data);
         }
